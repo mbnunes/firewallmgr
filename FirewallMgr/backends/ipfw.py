@@ -71,7 +71,7 @@ class IpfwBackend(FirewallBackend):
     """FreeBSD / GhostBSD IPFW firewall backend."""
 
     name = 'ipfw'
-    display_name = 'IPFW (FreeBSD / GhostBSD Default)'
+    display_name = 'IPFW'
     description = (
         'FreeBSD native stateful IP firewall with built-in workstation, '
         'client, simple, open, and closed profiles.'
