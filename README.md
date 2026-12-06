@@ -7,6 +7,20 @@ FirewallMgr natively supports all three FreeBSD firewall engines:
 - **PF (Packet Filter)**: `pf_enable`, `pflog_enable`, structured managed blocks in `/etc/pf.conf`, mandatory syntax validation via `pfctl -nf`, and atomic reloading (`pfctl -f`).
 - **IPFILTER (IPF)**: `ipfilter_enable`, `ipmon_enable`, structured managed blocks in `/etc/ipf.rules`, validation via `ipf -n -f`, and atomic reloading (`ipf -Fa -f`).
 
+## Screenshots
+
+### Status & Engine Settings
+![FirewallMgr Status](screenshots/fwmgr_status.png)
+
+### Common Services (Simple Mode)
+![FirewallMgr Common Services](screenshots/fwmgr_common_services.png)
+
+### Rules Manager
+![FirewallMgr Rules Manager](screenshots/fwmgr_rules_manager.png)
+
+### Logs & Active Connections
+![FirewallMgr Logs and Connections](screenshots/fwmgr_logs_connections.png)
+
 ## Features
 
 - **Multi-Backend Detection & Safe Switching:** Automatically inspects kernel modules (`kldstat`) and `/etc/rc.conf` (`sysrc`) to detect the active engine, and lets you switch cleanly between IPFW, PF, and IPFILTER with automatic rollback if activation fails.
@@ -39,7 +53,7 @@ pw groupmod wheel -m username
 
 ## Running
 
-- **Main GUI:** `firewallmgr` (or via the Desktop Menu: *System / Settings -> Firewall Manager*)
+- **Main GUI:** `firewallmgr` (or via the Desktop Menu: *Control Center -> Internet and Network -> Firewall*)
 - **System Tray Icon:** `firewallmgr-tray` (autostarts on XDG-compliant desktops via `/usr/local/etc/xdg/autostart/firewallmgr.desktop`)
 - **Verbose Debug Mode:** `firewallmgr --verbose` or `firewallmgr-tray --verbose`
 

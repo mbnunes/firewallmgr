@@ -1,0 +1,45 @@
+*.py[cod]
+
+# C extensions
+*.so
+
+# Packages
+*.egg
+*.egg-info
+dist
+build
+eggs
+parts
+bin
+var
+sdist
+develop-eggs
+.installed.cfg
+lib
+lib64
+__pycache__
+
+# Installer logs
+pip-log.txt
+
+# Unit test / coverage reports
+.coverage
+.tox
+nosetests.xml
+.pytest_cache
+
+# Pipenv and lock files
+Pipfile
+Pipfile.lock
+venv/*
+venv*/*
+
+# IDE files
+.idea/*
+.vscode
+
+# Translations
+*.mo
+
+# Python core dump
+python*.core
