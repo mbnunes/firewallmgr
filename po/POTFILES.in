@@ -1,0 +1,6 @@
+firewallmgr
+firewallmgr-tray
+FirewallMgr/gui.py
+FirewallMgr/dialogs.py
+FirewallMgr/presets.py
+FirewallMgr/trayicon.py

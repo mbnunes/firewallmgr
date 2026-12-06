@@ -1,0 +1,95 @@
+# Spanish translations for FirewallMgr.
+# Copyright (C) 2026 GhostBSD
+# This file is distributed under the BSD 3-Clause license.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FirewallMgr 1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/GhostBSD/firewallmgr/issues\n"
+"POT-Creation-Date: 2026-12-06 14:50-0300\n"
+"PO-Revision-Date: 2026-12-06 14:50-0300\n"
+"Last-Translator: GhostBSD Translation Team\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "GhostBSD Firewall Manager"
+msgstr "Administrador de Cortafuegos de GhostBSD"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Detected Engine:"
+msgstr "Motor Detectado:"
+
+msgid "Switch Engine..."
+msgstr "Cambiar Motor..."
+
+msgid "Switch Firewall Engine (Advanced)"
+msgstr "Cambiar Motor de Cortafuegos (Avanzado)"
+
+msgid "Common Services"
+msgstr "Servicios Comunes"
+
+msgid "Rules Manager"
+msgstr "Gestor de Reglas"
+
+msgid "Logs & Connections"
+msgstr "Registros y Conexiones"
+
+msgid "Firewall:"
+msgstr "Cortafuegos:"
+
+msgid "Panic Mode"
+msgstr "Modo de Pánico"
+
+msgid "Deactivate Panic Mode"
+msgstr "Desactivar Modo de Pánico"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "Reload Rules"
+msgstr "Recargar Reglas"
+
+msgid "Switch Active Engine"
+msgstr "Cambiar Motor Activo"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Remove"
+msgstr "Eliminar"
+
+msgid "Up"
+msgstr "Subir"
+
+msgid "Down"
+msgstr "Bajar"
+
+msgid "Blocked Packets Log"
+msgstr "Registro de Paquetes Bloqueados"
+
+msgid "Active Connections / States"
+msgstr "Conexiones / Estados Activos"
+
+msgid "Open FirewallMgr..."
+msgstr "Abrir FirewallMgr..."
+
+msgid "Enable Firewall"
+msgstr "Activar Cortafuegos"
+
+msgid "Disable Firewall"
+msgstr "Desactivar Cortafuegos"
+
+msgid "Quit Tray Icon"
+msgstr "Salir del Icono de Bandeja"

@@ -1,0 +1,158 @@
+# Brazilian Portuguese translations for FirewallMgr.
+# Copyright (C) 2026 GhostBSD
+# This file is distributed under the BSD 3-Clause license.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FirewallMgr 1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/GhostBSD/firewallmgr/issues\n"
+"POT-Creation-Date: 2026-12-06 14:50-0300\n"
+"PO-Revision-Date: 2026-12-06 14:50-0300\n"
+"Last-Translator: GhostBSD Translation Team\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "GhostBSD Firewall Manager"
+msgstr "Gerenciador de Firewall do GhostBSD"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Detected Engine:"
+msgstr "Motor Detectado:"
+
+msgid "Switch Engine..."
+msgstr "Trocar Motor..."
+
+msgid "Switch Firewall Engine (Advanced)"
+msgstr "Trocar Motor do Firewall (Avançado)"
+
+msgid "Common Services"
+msgstr "Serviços Comuns"
+
+msgid "Rules Manager"
+msgstr "Gerenciador de Regras"
+
+msgid "Logs & Connections"
+msgstr "Logs e Conexões"
+
+msgid "Firewall:"
+msgstr "Firewall:"
+
+msgid "Panic Mode"
+msgstr "Modo de Pânico"
+
+msgid "Deactivate Panic Mode"
+msgstr "Desativar Modo de Pânico"
+
+msgid "PANIC MODE"
+msgstr "MODO DE PÂNICO"
+
+msgid "Active"
+msgstr "Ativo"
+
+msgid "Inactive"
+msgstr "Inativo"
+
+msgid "Running"
+msgstr "Em execução"
+
+msgid "Stopped"
+msgstr "Parado"
+
+msgid "Loaded"
+msgstr "Carregado"
+
+msgid "Not loaded"
+msgstr "Não carregado"
+
+msgid "Enabled (YES)"
+msgstr "Habilitado (YES)"
+
+msgid "Disabled (NO)"
+msgstr "Desabilitado (NO)"
+
+msgid "Reload Rules"
+msgstr "Recarregar Regras"
+
+msgid "Validate Configuration"
+msgstr "Validar Configuração"
+
+msgid "Inspect Config File..."
+msgstr "Inspecionar Arquivo..."
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Switch Active Engine"
+msgstr "Alternar Motor Ativo"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Up"
+msgstr "Subir"
+
+msgid "Down"
+msgstr "Descer"
+
+msgid "Show live kernel rules"
+msgstr "Mostrar regras ativas do kernel"
+
+msgid "Blocked Packets Log"
+msgstr "Log de Pacotes Bloqueados"
+
+msgid "Active Connections / States"
+msgstr "Conexões / Estados Ativos"
+
+msgid "Add Firewall Rule"
+msgstr "Adicionar Regra de Firewall"
+
+msgid "Edit Firewall Rule"
+msgstr "Editar Regra de Firewall"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Open FirewallMgr..."
+msgstr "Abrir FirewallMgr..."
+
+msgid "Enable Firewall"
+msgstr "Ativar Firewall"
+
+msgid "Disable Firewall"
+msgstr "Desativar Firewall"
+
+msgid "Switch Firewall Backend"
+msgstr "Alternar Motor do Firewall"
+
+msgid "Quit Tray Icon"
+msgstr "Sair do Ícone da Bandeja"
+
+msgid "ALLOW"
+msgstr "PERMITIR"
+
+msgid "DENY"
+msgstr "BLOQUEAR"
+
+msgid "REJECT"
+msgstr "REJEITAR"
+
+msgid "Printing (CUPS / IPP)"
+msgstr "Impressão (CUPS / IPP)"

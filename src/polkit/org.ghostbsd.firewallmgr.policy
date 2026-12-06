@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<policyconfig>
+  <vendor>GhostBSD</vendor>
+  <vendor_url>https://ghostbsd.org/</vendor_url>
+  <icon_name>firewallmgr</icon_name>
+
+  <action id="org.ghostbsd.firewallmgr.run">
+    <description>Run GhostBSD Firewall Manager</description>
+    <description xml:lang="pt_BR">Executar o Gerenciador de Firewall do GhostBSD</description>
+    <description xml:lang="pt">Executar o Gestor de Firewall do GhostBSD</description>
+    <description xml:lang="es">Ejecutar el Administrador de Cortafuegos de GhostBSD</description>
+    <message>Authentication is required to configure the system firewall</message>
+    <message xml:lang="pt_BR">É necessária autenticação de administrador para configurar o firewall do sistema</message>
+    <message xml:lang="pt">É necessária autenticação de administrador para configurar a firewall do sistema</message>
+    <message xml:lang="es">Se requiere autenticación de administrador para configurar el cortafuegos del sistema</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/bin/firewallmgr</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+  <action id="org.ghostbsd.firewallmgr.helper">
+    <description>Apply GhostBSD Firewall Manager action</description>
+    <description xml:lang="pt_BR">Aplicar ação do Gerenciador de Firewall do GhostBSD</description>
+    <description xml:lang="pt">Aplicar ação do Gestor de Firewall do GhostBSD</description>
+    <description xml:lang="es">Aplicar acción del Administrador de Cortafuegos de GhostBSD</description>
+    <message>Authentication is required to modify system firewall settings</message>
+    <message xml:lang="pt_BR">É necessária autenticação de administrador para alterar as configurações do firewall</message>
+    <message xml:lang="pt">É necessária autenticação de administrador para alterar as definições da firewall</message>
+    <message xml:lang="es">Se requiere autenticación de administrador para modificar la configuración del cortafuegos</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/share/firewallmgr/firewallmgr-helper.py</annotate>
+  </action>
+</policyconfig>

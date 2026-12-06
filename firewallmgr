@@ -1,0 +1,170 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+"""Main entry script for GhostBSD FirewallMgr GTK3 GUI.
+
+Always prompts for administrator authentication when launched without root
+privileges:
+1. Uses Polkit (``pkexec`` + ``org.ghostbsd.firewallmgr.policy``) in graphical
+   sessions for a native MATE/XFCE/KDE/Cinnamon/LXQt password dialog.
+2. Falls back to ``sudo -k`` when invoked from a terminal.
+3. Falls back to a built-in GTK3 password dialog piped to ``sudo -k -S`` on
+   lightweight window managers without a running Polkit agent.
+"""
+
+import argparse
+import os
+import shutil
+import signal
+import subprocess
+import sys
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+INSTALLED_BIN = '/usr/local/bin/firewallmgr'
+
+
+def _has_graphical_display():
+    return bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+
+
+def _elevate_with_gtk_sudo(script_path, argv_rest):
+    """Fallback GTK3 password dialog for WMs without a Polkit auth agent."""
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from FirewallMgr.i18n import _  # pylint: disable=import-outside-toplevel
+
+    sudo_bin = shutil.which('sudo') or '/usr/local/bin/sudo'
+    for attempt in range(3):
+        dlg = Gtk.Dialog(
+            title=_('Authentication Required — FirewallMgr'),
+            flags=Gtk.DialogFlags.MODAL,
+        )
+        dlg.set_default_size(380, 140)
+        dlg.set_border_width(12)
+        dlg.add_button(_('Cancel'), Gtk.ResponseType.CANCEL)
+        ok_btn = dlg.add_button(_('Authenticate'), Gtk.ResponseType.OK)
+        ok_btn.get_style_context().add_class('suggested-action')
+        dlg.set_default_response(Gtk.ResponseType.OK)
+
+        box = dlg.get_content_area()
+        box.set_spacing(8)
+        msg = (
+            _('Incorrect password. Please try again:')
+            if attempt > 0
+            else _('Enter your administrator password to open FirewallMgr:')
+        )
+        lbl = Gtk.Label(label=msg)
+        lbl.set_xalign(0.0)
+        lbl.set_line_wrap(True)
+        entry = Gtk.Entry()
+        entry.set_visibility(False)
+        entry.set_activates_default(True)
+        box.pack_start(lbl, False, False, 0)
+        box.pack_start(entry, False, False, 0)
+        dlg.show_all()
+
+        resp = dlg.run()
+        password = entry.get_text()
+        dlg.destroy()
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+
+        if resp != Gtk.ResponseType.OK:
+            sys.exit(0)
+
+        check = subprocess.run(
+            [sudo_bin, '-k', '-S', '-p', '', '-v'],
+            input=f'{password}\n',
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=False,
+        )
+        if check.returncode == 0:
+            os.execvp(sudo_bin, [sudo_bin, script_path] + argv_rest)
+
+    sys.exit(1)
+
+
+def _ensure_root(args):
+    """Prompt for administrator authentication when invoked without root."""
+    if args.no_elevate or os.geteuid() == 0:
+        return
+
+    script_path = shutil.which(sys.argv[0]) or os.path.realpath(__file__)
+    argv_rest = sys.argv[1:]
+    pkexec_bin = shutil.which('pkexec') or '/usr/local/bin/pkexec'
+    sudo_bin = shutil.which('sudo') or '/usr/local/bin/sudo'
+
+    # 1. Preferred in GUI sessions: Polkit (pkexec) with installed .policy action
+    if (
+        _has_graphical_display()
+        and os.path.isfile(pkexec_bin)
+        and os.access(pkexec_bin, os.X_OK)
+        and os.path.realpath(script_path) == os.path.realpath(INSTALLED_BIN)
+    ):
+        res = subprocess.run(
+            [pkexec_bin, INSTALLED_BIN] + argv_rest,
+            check=False,
+        )
+        # 126 = user dismissed dialog; 0 = completed normally.
+        # Only fall back when no Polkit agent is available (exit 127).
+        if res.returncode != 127:
+            sys.exit(res.returncode)
+
+    # 2. Terminal invocation: sudo -k (always prompts for password)
+    if sys.stdin.isatty():
+        try:
+            os.execvp(sudo_bin, [sudo_bin, '-k', script_path] + argv_rest)
+        except OSError:
+            pass
+
+    # 3. Lightweight WM without Polkit agent: built-in GTK password prompt
+    if _has_graphical_display():
+        _elevate_with_gtk_sudo(script_path, argv_rest)
+
+    sys.exit(1)
+
+
+def main():
+    """Parse arguments, authenticate as root, and open FirewallMgr GUI."""
+    parser = argparse.ArgumentParser(
+        prog='firewallmgr',
+        description='GhostBSD / FreeBSD Firewall Manager (IPFW, PF, IPFILTER)',
+    )
+    parser.add_argument(
+        '-v', '--verbose',
+        action='store_true',
+        help='enable verbose debug logging to stdout',
+    )
+    parser.add_argument(
+        '--no-elevate',
+        action='store_true',
+        help='do not automatically elevate privileges (for read-only inspection/testing)',
+    )
+    args = parser.parse_args()
+
+    # If an authenticated FirewallMgr window is already open in this desktop
+    # session, raise it immediately without prompting for a password again.
+    from FirewallMgr.single_instance import (  # pylint: disable=import-outside-toplevel
+        try_activate_existing,
+    )
+    if try_activate_existing():
+        sys.exit(0)
+
+    _ensure_root(args)
+
+    from FirewallMgr.gui import open_firewall_manager  # pylint: disable=import-outside-toplevel
+    from FirewallMgr.logger import log_info, set_verbose  # pylint: disable=import-outside-toplevel
+
+    if args.verbose:
+        set_verbose(True)
+        log_info('Verbose mode enabled for FirewallMgr.')
+
+    open_firewall_manager()
+
+
+if __name__ == '__main__':
+    main()

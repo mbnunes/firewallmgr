@@ -1,0 +1,24 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Firewall
+Name[pt]=Firewall
+Name[pt_BR]=Firewall
+Name[es]=Cortafuegos
+Name[fr]=Pare-feu
+Name[de]=Firewall
+Comment=Configure and monitor the system firewall (IPFW, PF, IPFILTER)
+Comment[pt]=Configurar e monitorizar a firewall do sistema (IPFW, PF, IPFILTER)
+Comment[pt_BR]=Configurar e monitorar o firewall do sistema (IPFW, PF, IPFILTER)
+Comment[es]=Configurar y supervisar el cortafuegos del sistema (IPFW, PF, IPFILTER)
+Comment[fr]=Configurer et surveiller le pare-feu du système (IPFW, PF, IPFILTER)
+Comment[de]=System-Firewall konfigurieren und überwachen (IPFW, PF, IPFILTER)
+Exec=firewallmgr
+Icon=firewallmgr
+Terminal=false
+StartupNotify=true
+Categories=GTK;Settings;Security;X-MATE-NetworkSettings;X-GNOME-NetworkSettings;X-XFCE-SettingsDialog;X-XFCE-NetworkSettings;
+Keywords=firewall;security;ipfw;pf;ipfilter;ports;rules;network;
+Keywords[pt_BR]=firewall;seguranca;ipfw;pf;ipfilter;portas;regras;rede;
+Keywords[es]=cortafuegos;seguridad;ipfw;pf;ipfilter;puertos;reglas;red;
+X-XFCE-SettingsDialog=true

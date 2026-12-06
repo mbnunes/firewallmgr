@@ -1,0 +1,145 @@
+# Translations template for FirewallMgr.
+# Copyright (C) 2026 GhostBSD
+# This file is distributed under the BSD 3-Clause license.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: FirewallMgr 1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/GhostBSD/firewallmgr/issues\n"
+"POT-Creation-Date: 2026-12-06 14:50-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "GhostBSD Firewall Manager"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Detected Engine:"
+msgstr ""
+
+msgid "Switch Engine..."
+msgstr ""
+
+msgid "Switch Firewall Engine (Advanced)"
+msgstr ""
+
+msgid "Common Services"
+msgstr ""
+
+msgid "Rules Manager"
+msgstr ""
+
+msgid "Logs & Connections"
+msgstr ""
+
+msgid "Firewall:"
+msgstr ""
+
+msgid "Panic Mode"
+msgstr ""
+
+msgid "Deactivate Panic Mode"
+msgstr ""
+
+msgid "PANIC MODE"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Loaded"
+msgstr ""
+
+msgid "Not loaded"
+msgstr ""
+
+msgid "Enabled (YES)"
+msgstr ""
+
+msgid "Disabled (NO)"
+msgstr ""
+
+msgid "Reload Rules"
+msgstr ""
+
+msgid "Validate Configuration"
+msgstr ""
+
+msgid "Inspect Config File..."
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Switch Active Engine"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Show live kernel rules"
+msgstr ""
+
+msgid "Blocked Packets Log"
+msgstr ""
+
+msgid "Active Connections / States"
+msgstr ""
+
+msgid "Add Firewall Rule"
+msgstr ""
+
+msgid "Edit Firewall Rule"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Open FirewallMgr..."
+msgstr ""
+
+msgid "Enable Firewall"
+msgstr ""
+
+msgid "Disable Firewall"
+msgstr ""
+
+msgid "Switch Firewall Backend"
+msgstr ""
+
+msgid "Quit Tray Icon"
+msgstr ""
