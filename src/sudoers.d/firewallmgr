@@ -1,4 +1,5 @@
 # Allow members of the wheel group to launch FirewallMgr via sudo while
-# preserving desktop environment variables. Password authentication is required.
-Defaults!/usr/local/bin/firewallmgr env_keep += "DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP WAYLAND_DISPLAY DISPLAY XAUTHORITY FIREWALLMGR_TRAY_BACKEND"
+# preserving only the minimum graphical variables required by GTK3.
+# Password authentication is always required (PASSWD).
+Defaults!/usr/local/bin/firewallmgr env_keep += "XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP WAYLAND_DISPLAY DISPLAY XAUTHORITY"
 %wheel ALL=(ALL) PASSWD: /usr/local/bin/firewallmgr, /usr/local/share/firewallmgr/firewallmgr-helper.py

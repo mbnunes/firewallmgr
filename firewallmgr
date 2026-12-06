@@ -22,20 +22,54 @@ import sys
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 INSTALLED_BIN = '/usr/local/bin/firewallmgr'
+_TRUSTED_PKEXEC = ('/usr/local/bin/pkexec', '/usr/bin/pkexec')
+_TRUSTED_SUDO = ('/usr/local/bin/sudo', '/usr/bin/sudo')
+
+
+def _sanitize_root_sys_path():
+    """Strip untrusted module search paths when installed and running as root."""
+    if os.geteuid() != 0:
+        return
+    if not os.path.realpath(__file__).startswith('/usr/local/'):
+        return
+    trusted_prefixes = ('/usr/local/lib/', '/usr/lib/')
+    sys.path[:] = [
+        p for p in sys.path
+        if p and os.path.isabs(p) and os.path.realpath(p).startswith(trusted_prefixes)
+    ]
+
+
+def _trusted_binary(candidates, fallback_name):
+    """Resolve an elevation binary from trusted root-owned paths first."""
+    for path in candidates:
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return shutil.which(fallback_name)
 
 
 def _has_graphical_display():
     return bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
 
 
-def _elevate_with_gtk_sudo(script_path, argv_rest):
+def _forward_args(args):
+    """Build a strictly allowlisted argument vector for re-execution."""
+    forwarded = []
+    if args.verbose:
+        forwarded.append('--verbose')
+    return forwarded
+
+
+def _elevate_with_gtk_sudo(script_path, forwarded_args):
     """Fallback GTK3 password dialog for WMs without a Polkit auth agent."""
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from FirewallMgr.i18n import _  # pylint: disable=import-outside-toplevel
 
-    sudo_bin = shutil.which('sudo') or '/usr/local/bin/sudo'
+    sudo_bin = _trusted_binary(_TRUSTED_SUDO, 'sudo')
+    if not sudo_bin:
+        sys.exit(1)
+
     for attempt in range(3):
         dlg = Gtk.Dialog(
             title=_('Authentication Required — FirewallMgr'),
@@ -67,6 +101,7 @@ def _elevate_with_gtk_sudo(script_path, argv_rest):
 
         resp = dlg.run()
         password = entry.get_text()
+        entry.set_text('')
         dlg.destroy()
         while Gtk.events_pending():
             Gtk.main_iteration()
@@ -83,7 +118,31 @@ def _elevate_with_gtk_sudo(script_path, argv_rest):
             check=False,
         )
         if check.returncode == 0:
-            os.execvp(sudo_bin, [sudo_bin, script_path] + argv_rest)
+            # Launch via sudo -S with -k so no cached timestamp is left behind
+            proc = subprocess.Popen(  # pylint: disable=consider-using-with
+                [sudo_bin, '-k', '-S', '-p', '', '--', script_path] + forwarded_args,
+                stdin=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                proc.stdin.write(f'{password}\n')
+                proc.stdin.flush()
+            except OSError:
+                pass
+            finally:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+                password = ''
+            subprocess.run(
+                [sudo_bin, '-K'],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            sys.exit(proc.wait())
+        password = ''
 
     sys.exit(1)
 
@@ -94,19 +153,18 @@ def _ensure_root(args):
         return
 
     script_path = shutil.which(sys.argv[0]) or os.path.realpath(__file__)
-    argv_rest = sys.argv[1:]
-    pkexec_bin = shutil.which('pkexec') or '/usr/local/bin/pkexec'
-    sudo_bin = shutil.which('sudo') or '/usr/local/bin/sudo'
+    forwarded = _forward_args(args)
+    pkexec_bin = _trusted_binary(_TRUSTED_PKEXEC, 'pkexec')
+    sudo_bin = _trusted_binary(_TRUSTED_SUDO, 'sudo')
 
     # 1. Preferred in GUI sessions: Polkit (pkexec) with installed .policy action
     if (
         _has_graphical_display()
-        and os.path.isfile(pkexec_bin)
-        and os.access(pkexec_bin, os.X_OK)
+        and pkexec_bin
         and os.path.realpath(script_path) == os.path.realpath(INSTALLED_BIN)
     ):
         res = subprocess.run(
-            [pkexec_bin, INSTALLED_BIN] + argv_rest,
+            [pkexec_bin, INSTALLED_BIN] + forwarded,
             check=False,
         )
         # 126 = user dismissed dialog; 0 = completed normally.
@@ -115,21 +173,23 @@ def _ensure_root(args):
             sys.exit(res.returncode)
 
     # 2. Terminal invocation: sudo -k (always prompts for password)
-    if sys.stdin.isatty():
+    if sys.stdin.isatty() and sudo_bin:
         try:
-            os.execvp(sudo_bin, [sudo_bin, '-k', script_path] + argv_rest)
+            os.execvp(sudo_bin, [sudo_bin, '-k', '--', script_path] + forwarded)
         except OSError:
             pass
 
     # 3. Lightweight WM without Polkit agent: built-in GTK password prompt
     if _has_graphical_display():
-        _elevate_with_gtk_sudo(script_path, argv_rest)
+        _elevate_with_gtk_sudo(script_path, forwarded)
 
     sys.exit(1)
 
 
 def main():
     """Parse arguments, authenticate as root, and open FirewallMgr GUI."""
+    _sanitize_root_sys_path()
+
     parser = argparse.ArgumentParser(
         prog='firewallmgr',
         description='GhostBSD / FreeBSD Firewall Manager (IPFW, PF, IPFILTER)',

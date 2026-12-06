@@ -25,7 +25,8 @@ IPFW_SERVICE_TOKEN_REGEX = re.compile(
     r'^([0-9]{1,5}(?:-[0-9]{1,5})?|[a-zA-Z][a-zA-Z0-9_-]{0,31})/(tcp|udp|proto)$',
     re.IGNORECASE,
 )
-COMMENT_UNSAFE_REGEX = re.compile(r'[\r\n\x00`$;|&<>]')
+RULE_ID_REGEX = re.compile(r'^[A-Za-z0-9_-]{1,48}$')
+COMMENT_UNSAFE_REGEX = re.compile(r'[\r\n\x00\x1b`$;|&<>\\"\'*?\[\]#]')
 
 
 def backend_name(value):
@@ -187,8 +188,17 @@ def port_spec(text, proto='tcp'):
 
 def comment(text, max_len=120):
     """Sanitize and validate a rule comment so it cannot inject directives."""
-    cleaned = COMMENT_UNSAFE_REGEX.sub('', str(text or '')).strip()
+    cleaned = COMMENT_UNSAFE_REGEX.sub('', str(text or ''))
+    cleaned = cleaned.replace('//', '/').strip()
     return cleaned[:max_len]
+
+
+def rule_id(value):
+    """Validate an internal rule identifier used in config markers and JSON."""
+    norm = (value or '').strip()
+    if not RULE_ID_REGEX.fullmatch(norm):
+        raise ValueError(f'Invalid rule identifier: "{value}".')
+    return norm
 
 
 def ipfw_type(value):

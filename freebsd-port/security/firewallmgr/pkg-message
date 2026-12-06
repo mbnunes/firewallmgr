@@ -1,0 +1,22 @@
+[
+{ type: install
+  message: <<EOM
+FirewallMgr has been installed.
+
+Users who need to configure the system firewall must be members of the
+"wheel" group:
+
+    pw groupmod wheel -m <username>
+
+FirewallMgr uses Polkit (pkexec) or sudo to request administrator
+authentication when launched. You can start it from your desktop menu
+(Control Center -> Internet and Network -> Firewall) or by running:
+
+    firewallmgr
+
+An optional unprivileged system tray indicator is installed at:
+
+    firewallmgr-tray
+EOM
+}
+]

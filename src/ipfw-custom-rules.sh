@@ -5,6 +5,10 @@
 # All FirewallMgr rules live in dedicated IPFW set 20 so set 0 (/etc/rc.firewall)
 # system rules are never altered or deleted.
 
+# Disable pathname expansion (globbing) so characters like * or ? can never
+# expand against filesystem entries when splitting rule tokens.
+set -f
+
 RULES_FILE="/usr/local/etc/firewallmgr/ipfw.rules"
 IPFW="/sbin/ipfw"
 FWM_SET="20"
@@ -25,7 +29,11 @@ case "${1:-start}" in
         ;;
 esac
 
-if [ ! -r "${RULES_FILE}" ]; then
+# Refuse symlinks, non-regular files, or files not owned by root (uid 0).
+if [ -L "${RULES_FILE}" ] || [ ! -f "${RULES_FILE}" ] || [ ! -r "${RULES_FILE}" ]; then
+    exit 0
+fi
+if [ "$(stat -f '%u' "${RULES_FILE}" 2>/dev/null || echo 1)" != "0" ]; then
     exit 0
 fi
 
@@ -33,13 +41,15 @@ fi
 "${IPFW}" -q delete set "${FWM_SET}" 2>/dev/null || true
 
 while IFS= read -r line; do
-    case "${line}" in
+    # Strip any trailing IPFW comment (" // ...") before tokenizing
+    cmd="${line%% // *}"
+    case "${cmd}" in
         ""|\#*)
             continue
             ;;
-        add\ *)
+        add\ [0-9]*\ set\ 20\ *)
             # shellcheck disable=SC2086
-            "${IPFW}" -q ${line}
+            "${IPFW}" -q ${cmd}
             ;;
     esac
 done < "${RULES_FILE}"

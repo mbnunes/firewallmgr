@@ -1,0 +1,9 @@
+FirewallMgr is a graphical GTK3 firewall manager designed for FreeBSD and
+GhostBSD desktop systems.
+
+It automatically detects and manages all three native FreeBSD firewall
+engines: IPFW, PF (Packet Filter), and IPFILTER (IPF). Features include
+safe backend switching with automatic rollback, an emergency Panic Mode
+kill-switch, one-click presets for common desktop and server services,
+a visual rules manager with syntax validation, real-time blocked packet
+logs, active state inspection, and a multi-desktop system tray icon.

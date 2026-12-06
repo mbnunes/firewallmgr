@@ -175,7 +175,13 @@ class FirewallTrayIcon:
                 if os.geteuid() == 0:
                     root_func()
                 else:
-                    pkexec_bin = shutil.which('pkexec') or '/usr/local/bin/pkexec'
+                    pkexec_bin = next(
+                        (
+                            p for p in ('/usr/local/bin/pkexec', '/usr/bin/pkexec')
+                            if os.path.isfile(p) and os.access(p, os.X_OK)
+                        ),
+                        shutil.which('pkexec') or '/usr/local/bin/pkexec',
+                    )
                     res = subprocess.run(
                         [pkexec_bin, INSTALLED_HELPER_BIN] + list(helper_args),
                         capture_output=True,

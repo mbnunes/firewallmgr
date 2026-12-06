@@ -1,21 +1,39 @@
-#!/usr/bin/env python
+#!/usr/local/bin/python3
 # -*- coding: utf-8 -*-
 
 """Privileged helper CLI for FirewallMgr.
 
-Installed to ``/usr/local/share/firewallmgr/firewallmgr-helper.py`` and
-whitelisted in ``/usr/local/etc/sudoers.d/firewallmgr`` for ``%wheel`` users.
-Allows non-GUI tooling, desktop actions, or unprivileged callers to query
-status or invoke validated firewall operations cleanly.
+Installed to ``/usr/local/share/firewallmgr/firewallmgr-helper.py`` and invoked
+via Polkit (``pkexec``) or ``sudo`` for privileged firewall actions.
 """
 
 import argparse
 from dataclasses import asdict
 import json
+import os
 import sys
 
+
+def _sanitize_root_sys_path():
+    """Strip untrusted module search paths when installed and running as root."""
+    if os.geteuid() != 0:
+        return
+    if not os.path.realpath(__file__).startswith('/usr/local/'):
+        return
+    trusted_prefixes = ('/usr/local/lib/', '/usr/lib/')
+    sys.path[:] = [
+        p for p in sys.path
+        if p and os.path.isabs(p) and os.path.realpath(p).startswith(trusted_prefixes)
+    ]
+
+
+_sanitize_root_sys_path()
+
+# pylint: disable=wrong-import-position
 from FirewallMgr.fw_api import FirewallError, get_manager
 from FirewallMgr.logger import set_verbose
+
+_MUTATING_COMMANDS = frozenset({'enable', 'disable', 'reload', 'switch', 'panic', 'preset'})
 
 
 def main():
@@ -49,6 +67,10 @@ def main():
     args = parser.parse_args()
     if args.verbose:
         set_verbose(True)
+
+    if args.command in _MUTATING_COMMANDS and os.geteuid() != 0:
+        print('Error: root privileges are required for this action.', file=sys.stderr)
+        sys.exit(1)
 
     mgr = get_manager()
     try:

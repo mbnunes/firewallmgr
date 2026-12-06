@@ -15,6 +15,7 @@ import os
 import pwd
 import re
 import socket
+import stat
 import threading
 
 from FirewallMgr.logger import log_debug, log_warning
@@ -80,12 +81,21 @@ def get_socket_paths(base_dir=None):
 def try_activate_existing(timeout=0.5, base_dir=None):
     """Ask an already-open FirewallMgr window to raise itself.
 
+    Verifies via ``lstat`` that the candidate path is a real Unix socket owned
+    by either the invoking user or root before connecting.
+
     Returns:
         bool: True if an existing authenticated instance acknowledged the
         activation request; False otherwise.
     """
+    uid, _gid = get_session_uid_gid()
+    allowed_uids = {0, uid, os.geteuid()}
     for path in get_socket_paths(base_dir=base_dir):
-        if not os.path.exists(path):
+        try:
+            st = os.lstat(path)
+        except OSError:
+            continue
+        if not stat.S_ISSOCK(st.st_mode) or st.st_uid not in allowed_uids:
             continue
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         sock.settimeout(timeout)
@@ -140,7 +150,14 @@ class SingleInstanceServer:
             return os.path.join(RUNTIME_DIR, fname), uid, gid
 
         fallback_dir = f'/tmp/firewallmgr-{uid}'
-        os.makedirs(fallback_dir, mode=0o700, exist_ok=True)
+        if os.path.exists(fallback_dir) or os.path.islink(fallback_dir):
+            st = os.lstat(fallback_dir)
+            if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.geteuid():
+                raise OSError(
+                    f'Unsafe runtime directory ownership/type: {fallback_dir}'
+                )
+        else:
+            os.makedirs(fallback_dir, mode=0o700, exist_ok=True)
         try:
             os.chmod(fallback_dir, 0o700)
         except OSError:
@@ -148,7 +165,7 @@ class SingleInstanceServer:
         return os.path.join(fallback_dir, fname), uid, gid
 
     def start(self):
-        """Bind the per-session socket and begin accepting ``PRESENT`` requests."""
+        """Bind the per-session socket with restrictive umask and start serving."""
         path, uid, gid = self._choose_socket_path()
         if os.path.islink(path):
             raise OSError(f'Refusing to bind over symlink: {path}')
@@ -159,7 +176,12 @@ class SingleInstanceServer:
                 pass
 
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        sock.bind(path)
+        # Prevent race window between bind() and chmod(0o600)
+        old_umask = os.umask(0o177)
+        try:
+            sock.bind(path)
+        finally:
+            os.umask(old_umask)
         if os.geteuid() == 0:
             try:
                 os.chown(path, uid, gid)

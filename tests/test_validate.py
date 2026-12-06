@@ -58,6 +58,15 @@ class ValidateTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate.ipfw_myservices('99999/tcp')
 
+    def test_comment_and_rule_id_hardening(self):
+        cleaned = validate.comment('Allow *web* // "test" $(id) `uname` #hack')
+        for forbidden in ('*', '//', '"', '$', '`', '#'):
+            self.assertNotIn(forbidden, cleaned)
+        self.assertEqual(validate.rule_id('preset_ssh_0'), 'preset_ssh_0')
+        for bad_id in ('bad\npass all', 'a;b', '../etc', ''):
+            with self.assertRaises(ValueError):
+                validate.rule_id(bad_id)
+
 
 if __name__ == '__main__':
     unittest.main()

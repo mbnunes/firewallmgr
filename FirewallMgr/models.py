@@ -48,7 +48,7 @@ class FirewallRule:
             log=bool(self.log),
             comment=validate.comment(self.comment),
             preset_id=validate.comment(self.preset_id, max_len=40),
-            rule_id=self.rule_id or uuid.uuid4().hex[:8],
+            rule_id=validate.rule_id(self.rule_id or uuid.uuid4().hex[:8]),
             rule_number=self.rule_number,
             raw_line=self.raw_line,
             is_system=bool(self.is_system),

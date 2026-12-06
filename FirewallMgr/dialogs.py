@@ -13,7 +13,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 
 # pylint: disable=wrong-import-position
-from gi.repository import Gtk, Pango
+from gi.repository import GLib, Gtk, Pango
 
 from FirewallMgr import validate
 from FirewallMgr.fw_api import (
@@ -239,8 +239,10 @@ class RuleEditorDialog(Gtk.Dialog):
             self.port_entry.set_text('')
 
     def _show_inline_error(self, message):
+        safe_msg = GLib.markup_escape_text(str(message))
+        safe_prefix = GLib.markup_escape_text(_('Validation error:'))
         self.error_label.set_markup(
-            f'<span foreground="#e01b24"><b>{_("Validation error:")}</b> {message}</span>'
+            f'<span foreground="#e01b24"><b>{safe_prefix}</b> {safe_msg}</span>'
         )
         self.error_label.show()
 
@@ -324,7 +326,9 @@ class ConfigPreviewDialog(Gtk.Dialog):
 
         path_lbl = Gtk.Label()
         path_lbl.set_xalign(0.0)
-        path_lbl.set_markup(f'<b>{_("Configuration File:")}</b> <tt>{config_path}</tt>')
+        safe_hdr = GLib.markup_escape_text(_('Configuration File:'))
+        safe_path = GLib.markup_escape_text(str(config_path))
+        path_lbl.set_markup(f'<b>{safe_hdr}</b> <tt>{safe_path}</tt>')
         content.pack_start(path_lbl, False, False, 0)
 
         text_view = Gtk.TextView()
@@ -360,9 +364,10 @@ class ConfigPreviewDialog(Gtk.Dialog):
             return
         ok, msg = self._on_validate(self._config_text)
         color = '#26a269' if ok else '#e01b24'
-        prefix = _('Syntax OK:') if ok else _('Syntax Error:')
+        prefix = GLib.markup_escape_text(_('Syntax OK:') if ok else _('Syntax Error:'))
+        safe_msg = GLib.markup_escape_text(str(msg))
         self.result_label.set_markup(
-            f'<span foreground="{color}"><b>{prefix}</b> {msg}</span>'
+            f'<span foreground="{color}"><b>{prefix}</b> {safe_msg}</span>'
         )
 
 

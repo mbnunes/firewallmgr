@@ -90,12 +90,23 @@ def run_cmd(*args, input_text=None, timeout=15, check=False):
     return proc
 
 
-def find_binary(name, extra_dirs=('/sbin', '/usr/sbin', '/usr/local/sbin', '/usr/local/bin')):
-    """Locate a system executable in standard FreeBSD paths or PATH."""
+_TRUSTED_BIN_DIRS = ('/sbin', '/usr/sbin', '/bin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin')
+
+
+def find_binary(name, extra_dirs=_TRUSTED_BIN_DIRS):
+    """Locate a system executable in trusted FreeBSD directories.
+
+    When running as root (euid == 0), never falls back to arbitrary ``PATH``
+    entries so a tampered ``PATH`` cannot hijack privileged commands.
+    """
+    if '/' in (name or ''):
+        return None
     for directory in extra_dirs:
         candidate = os.path.join(directory, name)
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
+    if os.geteuid() == 0:
+        return None
     return shutil.which(name)
 
 
@@ -194,11 +205,11 @@ def backup_file(path, backup_dir=DEFAULT_BACKUP_DIR):
 
     Returns:
         str or None: Path to the created backup file, or None if ``path`` does
-        not exist.
+        not exist or is a symlink.
     """
-    if not os.path.isfile(path):
+    if os.path.islink(path) or not os.path.isfile(path):
         return None
-    os.makedirs(backup_dir, exist_ok=True)
+    os.makedirs(backup_dir, mode=0o700, exist_ok=True)
     try:
         os.chmod(backup_dir, 0o700)
     except OSError:
@@ -207,6 +218,10 @@ def backup_file(path, backup_dir=DEFAULT_BACKUP_DIR):
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     dst = os.path.join(backup_dir, f'{base}.{stamp}.bak')
     shutil.copy2(path, dst)
+    try:
+        os.chmod(dst, 0o600)
+    except OSError:
+        pass
     _prune_old_backups(backup_dir, base)
     return dst
 
