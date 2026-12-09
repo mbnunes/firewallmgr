@@ -143,3 +143,24 @@ msgstr ""
 
 msgid "Quit Tray Icon"
 msgstr ""
+
+msgid " System Tray & Startup "
+msgstr ""
+
+msgid "Start system tray icon automatically on login"
+msgstr ""
+
+msgid "When disabled, the system firewall continues running normally in the background; only the tray icon will not appear when you log in."
+msgstr ""
+
+msgid "System Tray Startup Error"
+msgstr ""
+
+msgid "System tray autostart enabled."
+msgstr ""
+
+msgid "System tray autostart disabled."
+msgstr ""
+
+msgid "Start Tray Icon on Login"
+msgstr ""

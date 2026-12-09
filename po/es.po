@@ -93,3 +93,24 @@ msgstr "Desactivar Cortafuegos"
 
 msgid "Quit Tray Icon"
 msgstr "Salir del Icono de Bandeja"
+
+msgid " System Tray & Startup "
+msgstr " Bandeja del Sistema e Inicio "
+
+msgid "Start system tray icon automatically on login"
+msgstr "Iniciar el icono de la bandeja automáticamente al iniciar sesión"
+
+msgid "When disabled, the system firewall continues running normally in the background; only the tray icon will not appear when you log in."
+msgstr "Cuando está desactivado, el cortafuegos del sistema continúa funcionando normalmente en segundo plano; solo el icono de la bandeja no aparecerá al iniciar sesión."
+
+msgid "System Tray Startup Error"
+msgstr "Error de Inicio de la Bandeja"
+
+msgid "System tray autostart enabled."
+msgstr "Inicio automático del icono de bandeja activado."
+
+msgid "System tray autostart disabled."
+msgstr "Inicio automático del icono de bandeja desactivado."
+
+msgid "Start Tray Icon on Login"
+msgstr "Iniciar Icono de Bandeja al Iniciar Sesión"

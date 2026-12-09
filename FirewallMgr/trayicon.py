@@ -18,6 +18,7 @@ gi.require_version('Gtk', '3.0')
 # pylint: disable=wrong-import-position
 from gi.repository import GLib, Gtk
 
+from FirewallMgr.autostart import is_tray_autostart_enabled, set_tray_autostart
 from FirewallMgr.fw_api import FirewallError, get_manager
 from FirewallMgr.i18n import _
 from FirewallMgr.logger import log_error, log_info, set_verbose
@@ -161,6 +162,11 @@ class FirewallTrayIcon:
         menu.append(panic_item)
 
         menu.append(Gtk.SeparatorMenuItem())
+        autostart_item = Gtk.CheckMenuItem(label=_('Start Tray Icon on Login'))
+        autostart_item.set_active(is_tray_autostart_enabled())
+        autostart_item.connect('toggled', self._on_toggle_autostart)
+        menu.append(autostart_item)
+
         quit_item = Gtk.MenuItem(label=_('Quit Tray Icon'))
         quit_item.connect('activate', self._on_quit)
         menu.append(quit_item)
@@ -256,6 +262,18 @@ class FirewallTrayIcon:
     def _on_window_closed(self, _win):
         self._window = None
         self._refresh_sync()
+
+    def _on_toggle_autostart(self, widget):
+        desired = bool(widget.get_active())
+        if desired == is_tray_autostart_enabled():
+            return
+        try:
+            set_tray_autostart(desired)
+        except OSError as exc:
+            log_error('[Tray] Failed to update autostart setting: %s', exc)
+            self._show_error(str(exc))
+        if self.backend.uses_attached_menu:
+            self.backend.set_menu(self._build_menu())
 
     def _on_quit(self, _widget):
         self._stop_event.set()

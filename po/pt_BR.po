@@ -145,6 +145,27 @@ msgstr "Alternar Motor do Firewall"
 msgid "Quit Tray Icon"
 msgstr "Sair do Ícone da Bandeja"
 
+msgid " System Tray & Startup "
+msgstr " Bandeja do Sistema e Inicialização "
+
+msgid "Start system tray icon automatically on login"
+msgstr "Iniciar ícone da bandeja automaticamente ao iniciar a sessão"
+
+msgid "When disabled, the system firewall continues running normally in the background; only the tray icon will not appear when you log in."
+msgstr "Quando desativado, o firewall do sistema continua funcionando normalmente em segundo plano; apenas o ícone da bandeja não aparecerá ao iniciar a sessão."
+
+msgid "System Tray Startup Error"
+msgstr "Erro na Inicialização da Bandeja"
+
+msgid "System tray autostart enabled."
+msgstr "Inicialização automática do ícone da bandeja ativada."
+
+msgid "System tray autostart disabled."
+msgstr "Inicialização automática do ícone da bandeja desativada."
+
+msgid "Start Tray Icon on Login"
+msgstr "Iniciar Ícone da Bandeja ao Iniciar Sessão"
+
 msgid "ALLOW"
 msgstr "PERMITIR"
 

@@ -23,6 +23,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from FirewallMgr import __version__
+from FirewallMgr.autostart import is_tray_autostart_enabled, set_tray_autostart
 from FirewallMgr.dialogs import (
     BackendSwitchDialog,
     ConfigPreviewDialog,
@@ -350,6 +351,35 @@ class FirewallMgrWindow(Gtk.Window):
         self.engine_stack.add_named(self._build_ipf_settings_panel(), 'ipfilter')
 
         vbox.pack_start(settings_frame, False, False, 0)
+
+        # --- Desktop & System Tray Preferences ---
+        tray_frame = Gtk.Frame(label=_(' System Tray & Startup '))
+        tray_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        tray_box.set_border_width(10)
+        tray_frame.add(tray_box)
+
+        tray_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        tray_lbl = Gtk.Label(label=_('Start system tray icon automatically on login'))
+        tray_lbl.set_xalign(0.0)
+        self.tray_autostart_switch = Gtk.Switch()
+        self.tray_autostart_switch.set_valign(Gtk.Align.CENTER)
+        self.tray_autostart_switch.connect('state-set', self._on_tray_autostart_toggled)
+        tray_row.pack_start(tray_lbl, True, True, 0)
+        tray_row.pack_end(self.tray_autostart_switch, False, False, 0)
+        tray_box.pack_start(tray_row, False, False, 0)
+
+        tray_note = Gtk.Label(
+            label=_(
+                'When disabled, the system firewall continues running normally in the '
+                'background; only the tray icon will not appear when you log in.'
+            )
+        )
+        tray_note.set_xalign(0.0)
+        tray_note.set_line_wrap(True)
+        tray_note.get_style_context().add_class('fwm-dim')
+        tray_box.pack_start(tray_note, False, False, 0)
+
+        vbox.pack_start(tray_frame, False, False, 0)
         return scroll
 
     def _build_ipfw_settings_panel(self):
@@ -858,11 +888,14 @@ class FirewallMgrWindow(Gtk.Window):
                 p.preset_id: self.manager.is_preset_enabled(p.preset_id, backend_name=status.backend)
                 for p in SERVICE_PRESETS
             }
-            return status, backends, rc_settings, rules, preset_states
+            tray_autostart = is_tray_autostart_enabled()
+            return status, backends, rc_settings, rules, preset_states, tray_autostart
 
         def _apply(payload):
-            status, backends, rc_settings, rules, preset_states = payload
-            self._apply_ui_state(status, backends, rc_settings, rules, preset_states)
+            status, backends, rc_settings, rules, preset_states, tray_autostart = payload
+            self._apply_ui_state(
+                status, backends, rc_settings, rules, preset_states, tray_autostart
+            )
             return False
 
         def _worker():
@@ -875,7 +908,9 @@ class FirewallMgrWindow(Gtk.Window):
 
         threading.Thread(target=_worker, daemon=True).start()
 
-    def _apply_ui_state(self, status, backends, rc_settings, rules, preset_states):
+    def _apply_ui_state(
+        self, status, backends, rc_settings, rules, preset_states, tray_autostart=None
+    ):
         self._suppress_signals = True
         try:
             self._status = status
@@ -947,6 +982,11 @@ class FirewallMgrWindow(Gtk.Window):
                 self.pf_log_check.set_active(bool(rc_settings.get('pflog_enable')))
             elif status.backend == 'ipfilter':
                 self.ipf_mon_check.set_active(bool(rc_settings.get('ipmon_enable')))
+
+            # System tray autostart switch
+            if tray_autostart is not None:
+                self.tray_autostart_switch.set_active(tray_autostart)
+                self.tray_autostart_switch.set_state(tray_autostart)
 
             # Preset switches
             for pid, is_on in preset_states.items():
@@ -1225,6 +1265,31 @@ class FirewallMgrWindow(Gtk.Window):
             _('Applying IPFILTER settings...'),
             lambda: ipf_drv.update_rc_settings(ipmon_enable=ipmon_on),
         )
+
+    def _on_tray_autostart_toggled(self, switch, state):
+        if self._suppress_signals:
+            return False
+        desired = bool(state)
+        try:
+            set_tray_autostart(desired)
+        except OSError as exc:
+            log_error('Failed to update system tray autostart: %s', exc)
+            show_error_dialog(self, _('System Tray Startup Error'), str(exc))
+            self._suppress_signals = True
+            switch.set_active(not desired)
+            switch.set_state(not desired)
+            self._suppress_signals = False
+            return True
+
+        switch.set_state(desired)
+        self.footer_label.set_text(
+            _('System tray autostart enabled.')
+            if desired
+            else _('System tray autostart disabled.')
+        )
+        if self.on_status_changed is not None:
+            self.on_status_changed()
+        return True
 
     def _on_validate_config_clicked(self, _btn):
         def _done(result):
